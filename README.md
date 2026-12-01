@@ -54,7 +54,7 @@ You give a photo plus two prompts, e.g. *"a dog sitting on the grass"* → *"a c
 
 Task: implement a clustering algorithm on the GPU and compare its speed with a pure Python / CPU version.
 
-![K-means results](kmeans_results.png)
+![K-means results](k-means.png)
 
 ### Three versions
 | Version | How it works |
