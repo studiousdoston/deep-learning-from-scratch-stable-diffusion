@@ -48,5 +48,34 @@ You give a photo plus two prompts, e.g. *"a dog sitting on the grass"* → *"a c
 - The paper uses **DDIM inversion** to noise the image; I used the simpler `scheduler.add_noise`.
 - The paper uses threshold 0.5; I found the best value depends on the image (0.05–0.3).
 
+---
+
+## K-means on the GPU (Lesson 12 homework)
+
+Task: implement a clustering algorithm on the GPU and compare its speed with a pure Python / CPU version.
+
+![K-means results](kmeans_results.png)
+
+### Three versions
+| Version | How it works |
+|---|---|
+| Pure Python | loops over every point and every centroid |
+| PyTorch CPU | **broadcasting**: computes all point-to-centroid distances in one tensor operation |
+| PyTorch GPU | same code as the CPU version, with the data moved to the GPU (`.cuda()`) |
+
+### Speed (120,000 points, 6 clusters, 10 iterations)
+| Version | Time | Speed-up |
+|---|---|---|
+| Pure Python | 2162 ms | 1× |
+| PyTorch CPU | 231 ms | 9× |
+| PyTorch GPU | 7.6 ms | **285×** |
+
+### What I learned
+- **Small data → GPU/PyTorch isn't faster.** On 1,500 points, PyTorch was slower than plain Python, because start-up overhead was bigger than the actual work.
+- **Big data → huge speed-up.** Broadcasting removes Python loops (9×), and the GPU computes all distances in parallel (another 30×).
+- **Timing the GPU needs `torch.cuda.synchronize()`**, because GPU work runs in the background, plus a warm-up run first.
+- **K-means can get stuck (local minimum).** A bad random start split one cluster and merged two others, so only 4 of 6 were found.
+- **Fix: restarts.** Running 10 times and keeping the run with the lowest total distance found all 6. On the GPU, 10 restarts still beat a single pure Python run.
+
 ### Run it
 Open the notebook in Colab (T4 GPU). Run the main cell, upload a photo, and write a reference prompt and a target prompt.
